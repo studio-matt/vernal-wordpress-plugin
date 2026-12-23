@@ -60,30 +60,93 @@ class Vernal_Commerce_Shipping {
         );
     }
 
-    public static function filter_rates($rates, $package) {
+    public static function replace_method_ids() {
         if (!Vernal_Commerce_Store::module_active('shipping_rules')) {
-            return $rates;
+            return array();
         }
         $row = Vernal_Commerce_Store::module('shipping_rules');
         $config = isset($row['payload']) && is_array($row['payload']) ? $row['payload'] : array();
-        $replace = isset($config['woocommerce']['replace_method_ids']) && is_array($config['woocommerce']['replace_method_ids'])
+        return isset($config['woocommerce']['replace_method_ids']) && is_array($config['woocommerce']['replace_method_ids'])
             ? $config['woocommerce']['replace_method_ids']
             : array();
+    }
+
+    public static function rate_matches_replace($rate_id, $rate, $replace) {
+        $method_id = is_object($rate) && isset($rate->method_id) ? $rate->method_id : '';
+        $instance = is_object($rate) && isset($rate->instance_id) ? (string) $rate->instance_id : '';
+        $candidates = array((string) $rate_id, (string) $method_id, $method_id . ':' . $instance);
+        foreach ($replace as $target) {
+            if (in_array((string) $target, $candidates, true)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public static function stamp_packages($packages) {
+        if (!is_array($packages)) {
+            return $packages;
+        }
+        $row = Vernal_Commerce_Store::module('shipping_rules');
+        $stamp = implode(':', array(
+            Vernal_Commerce_Store::module_active('shipping_rules') ? '1' : '0',
+            isset($row['version']) ? (string) $row['version'] : '0',
+            isset($row['payload_sha256']) ? (string) $row['payload_sha256'] : '',
+            Vernal_Commerce_Store::is_disabled('shipping_rules') ? '1' : '0',
+        ));
+        foreach ($packages as $index => $package) {
+            if (!is_array($package)) {
+                continue;
+            }
+            $packages[$index]['vernal_commerce_shipping'] = $stamp;
+        }
+        return $packages;
+    }
+
+    public static function filter_rates($rates, $package) {
+        $replace = self::replace_method_ids();
         if (!$replace) {
             return $rates;
         }
         foreach ($rates as $rate_id => $rate) {
-            $method_id = is_object($rate) && isset($rate->method_id) ? $rate->method_id : '';
-            $instance = is_object($rate) && isset($rate->instance_id) ? (string) $rate->instance_id : '';
-            $candidates = array($rate_id, $method_id, $method_id . ':' . $instance);
-            foreach ($replace as $target) {
-                if (in_array((string) $target, $candidates, true)) {
-                    unset($rates[$rate_id]);
-                    break;
-                }
+            if (self::rate_matches_replace($rate_id, $rate, $replace)) {
+                unset($rates[$rate_id]);
             }
         }
         return $rates;
+    }
+
+    /**
+     * When replacement is configured, stale native selections are dropped and
+     * the Vernal rate is selected unless the shopper chose a retained method.
+     */
+    public static function choose_method($default, $rates, $chosen_method) {
+        $replace = self::replace_method_ids();
+        if (!$replace || !is_array($rates) || !$rates) {
+            return $default;
+        }
+        $vernal_id = '';
+        foreach ($rates as $rate_id => $rate) {
+            $method_id = is_object($rate) && isset($rate->method_id) ? $rate->method_id : '';
+            if ($method_id === 'vernal_commerce' || strpos((string) $rate_id, 'vernal_commerce') === 0) {
+                $vernal_id = (string) $rate_id;
+                break;
+            }
+        }
+        if ($vernal_id === '') {
+            return $default;
+        }
+        $chosen = is_string($chosen_method) ? $chosen_method : '';
+        if ($chosen === '' || !isset($rates[$chosen])) {
+            return $vernal_id;
+        }
+        if (isset($rates[$chosen]) && self::rate_matches_replace($chosen, $rates[$chosen], $replace)) {
+            return $vernal_id;
+        }
+        if (strpos($chosen, 'vernal_commerce') === 0) {
+            return $vernal_id;
+        }
+        return $default;
     }
 
     public static function inventory() {

@@ -47,18 +47,20 @@ class Vernal_Commerce_Checkout {
         $row = Vernal_Commerce_Store::module('checkout_designer');
         $payload = isset($row['payload']) && is_array($row['payload']) ? $row['payload'] : array();
         $tokens = Vernal_Commerce_Brand::current_tokens($payload);
+        $css_path = VERNAL_CONTENTUM_PLUGIN_DIR . 'assets/commerce/checkout.css';
+        $js_path = VERNAL_CONTENTUM_PLUGIN_DIR . 'assets/commerce/checkout.js';
         wp_enqueue_style(
             'vernal-commerce-checkout',
             VERNAL_CONTENTUM_PLUGIN_URL . 'assets/commerce/checkout.css',
             array(),
-            VERNAL_CONTENTUM_VERSION
+            VERNAL_CONTENTUM_VERSION . '.' . (file_exists($css_path) ? (string) filemtime($css_path) : '0')
         );
         wp_add_inline_style('vernal-commerce-checkout', Vernal_Commerce_Brand::css($tokens));
         wp_enqueue_script(
             'vernal-commerce-checkout',
             VERNAL_CONTENTUM_PLUGIN_URL . 'assets/commerce/checkout.js',
             array('jquery'),
-            VERNAL_CONTENTUM_VERSION,
+            VERNAL_CONTENTUM_VERSION . '.' . (file_exists($js_path) ? (string) filemtime($js_path) : '0'),
             true
         );
         wp_localize_script('vernal-commerce-checkout', 'vernalCommerceCheckout', array(
@@ -86,6 +88,63 @@ class Vernal_Commerce_Checkout {
         echo '<input type="text" id="vernal_commerce_coupon_code" name="vernal_commerce_coupon_code" autocomplete="off" />';
         echo '<button type="button" class="button" id="vernal_commerce_apply_coupon">' . esc_html__('Apply', 'vernal-contentum') . '</button>';
         echo '</div>';
+        echo '<button type="button" class="vernal-commerce-summary-toggle" id="vernal-commerce-summary-toggle" aria-expanded="false" aria-controls="order_review">';
+        echo '<span>' . esc_html__('Show order summary', 'vernal-contentum') . '</span>';
+        echo '<span class="vernal-commerce-summary-total"></span>';
+        echo '</button>';
+    }
+
+    public static function render_contact_heading() {
+        if (!self::active()) {
+            return;
+        }
+        echo '<h2 class="vernal-commerce-section">' . esc_html__('Contact', 'vernal-contentum') . '</h2>';
+    }
+
+    public static function render_delivery_heading() {
+        if (!self::active()) {
+            return;
+        }
+        echo '<h2 class="vernal-commerce-section vernal-commerce-section-delivery">' . esc_html__('Delivery', 'vernal-contentum') . '</h2>';
+    }
+
+    public static function order_fields($fields) {
+        if (!self::active() || empty($fields['billing']) || !is_array($fields['billing'])) {
+            return $fields;
+        }
+        $priorities = array(
+            'billing_email' => 5,
+            'billing_phone' => 6,
+            'billing_first_name' => 20,
+            'billing_last_name' => 21,
+            'billing_country' => 30,
+            'billing_address_1' => 40,
+            'billing_address_2' => 50,
+            'billing_city' => 60,
+            'billing_state' => 70,
+            'billing_postcode' => 80,
+        );
+        foreach ($priorities as $key => $priority) {
+            if (isset($fields['billing'][$key])) {
+                $fields['billing'][$key]['priority'] = $priority;
+            }
+        }
+        return $fields;
+    }
+
+    public static function render_payment_heading() {
+        if (!self::active()) {
+            return;
+        }
+        echo '<h2 class="vernal-commerce-section">' . esc_html__('Payment', 'vernal-contentum') . '</h2>';
+    }
+
+    public static function cart_item_name($name, $cart_item, $cart_item_key) {
+        if (!self::active() || empty($cart_item['data']) || !is_object($cart_item['data']) || !method_exists($cart_item['data'], 'get_image')) {
+            return $name;
+        }
+        $image = $cart_item['data']->get_image(array(56, 56), array('class' => 'vernal-commerce-thumb'));
+        return '<span class="vernal-commerce-item">' . $image . '<span class="vernal-commerce-item-name">' . $name . '</span></span>';
     }
 
     public static function render_footer() {

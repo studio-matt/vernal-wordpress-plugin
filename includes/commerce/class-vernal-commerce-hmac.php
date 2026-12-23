@@ -23,6 +23,9 @@ class Vernal_Commerce_Hmac {
         $scheme = isset($parts['scheme']) ? strtolower($parts['scheme']) : 'https';
         $host = isset($parts['host']) ? strtolower($parts['host']) : '';
         $host = rtrim($host, '.');
+        if (!empty($parts['port'])) {
+            $host .= ':' . (int) $parts['port'];
+        }
         return $scheme . '://' . $host;
     }
 

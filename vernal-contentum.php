@@ -3,12 +3,12 @@
  * Plugin Name: Vernal Contentum Bridge
  * Plugin URI: https://vernalcontentum.com
  * Description: Bridge between WordPress and Vernal Contentum web app for content creation and management
- * Version: 1.5.44
+ * Version: 1.5.45
  * Author: Vernal Contentum
  * License: GPL v2 or later
  * Text Domain: vernal-contentum
  *
- * Last updated: Wishes Embedded Checkout on the Ecommerce screen (1.5.44).
+ * Last updated: Commerce shipping replacement, automatic selection, and checkout presentation (1.5.45).
  */
 
 // Exit if accessed directly
@@ -23,7 +23,7 @@ if (defined('VERNAL_CONTENTUM_VERSION')) {
 }
 
 // Define plugin constants
-define('VERNAL_CONTENTUM_VERSION', '1.5.44');
+define('VERNAL_CONTENTUM_VERSION', '1.5.45');
 define('VERNAL_CONTENTUM_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('VERNAL_CONTENTUM_PLUGIN_URL', plugin_dir_url(__FILE__));
 define('VERNAL_CONTENTUM_PLUGIN_FILE', __FILE__);

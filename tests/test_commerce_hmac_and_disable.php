@@ -27,6 +27,10 @@ assert_true(Vernal_Commerce_Hmac::verify($secret, $sig, $ts, $nonce, 'https://ex
 assert_true(Vernal_Commerce_Hmac::verify($secret, 'deadbeef', $ts, $nonce, 'https://example.com', 'shipping_rules', 0, $body) === 'invalid_signature', 'bad signature rejected');
 assert_true(Vernal_Commerce_Hmac::verify($secret, $sig, (string) (time() - 1000), $nonce, 'https://example.com', 'shipping_rules', 0, $body) === 'stale_timestamp', 'stale timestamp rejected');
 assert_true(hash('sha256', $body) !== $sig, 'payload hash is not the signature');
+assert_true(Vernal_Commerce_Hmac::normalize_site_url('http://127.0.0.1:8088') === 'http://127.0.0.1:8088', 'non-default port is preserved in site binding');
+$port_sig = Vernal_Commerce_Hmac::sign($secret, $ts, $nonce, 'http://127.0.0.1:8088', 'shipping_rules', 0, $body);
+assert_true(Vernal_Commerce_Hmac::verify($secret, $port_sig, $ts, $nonce, 'http://127.0.0.1:8088', 'shipping_rules', 0, $body) === null, 'port-bound hmac verifies');
+assert_true(Vernal_Commerce_Hmac::verify($secret, $port_sig, $ts, $nonce, 'http://127.0.0.1', 'shipping_rules', 0, $body) === 'invalid_signature', 'missing port fails site binding');
 
 $bootstrap = file_get_contents(dirname(__DIR__) . '/includes/commerce/class-vernal-commerce.php');
 $ecommerce = file_get_contents(dirname(__DIR__) . '/includes/class-vernal-ecommerce.php');

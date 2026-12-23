@@ -35,13 +35,20 @@ class Vernal_Commerce {
 
         add_action('woocommerce_shipping_init', array($this, 'shipping_init'));
         add_filter('woocommerce_shipping_methods', array('Vernal_Commerce_Shipping', 'register_method'));
+        add_filter('woocommerce_cart_shipping_packages', array('Vernal_Commerce_Shipping', 'stamp_packages'), 30);
         add_filter('woocommerce_package_rates', array('Vernal_Commerce_Shipping', 'filter_rates'), 100, 2);
+        add_filter('woocommerce_shipping_chosen_method', array('Vernal_Commerce_Shipping', 'choose_method'), 100, 3);
 
         add_filter('body_class', array('Vernal_Commerce_Checkout', 'body_class'));
         add_action('wp_enqueue_scripts', array('Vernal_Commerce_Checkout', 'enqueue'));
         add_action('woocommerce_before_checkout_form', array('Vernal_Commerce_Checkout', 'render_header'), 5);
         add_action('woocommerce_after_checkout_form', array('Vernal_Commerce_Checkout', 'render_footer'), 20);
         add_action('woocommerce_review_order_before_payment', array('Vernal_Commerce_Checkout', 'payment_constraints_notice'));
+        add_filter('woocommerce_cart_item_name', array('Vernal_Commerce_Checkout', 'cart_item_name'), 10, 3);
+        add_action('woocommerce_before_checkout_billing_form', array('Vernal_Commerce_Checkout', 'render_contact_heading'), 5);
+        add_action('woocommerce_before_checkout_billing_form', array('Vernal_Commerce_Checkout', 'render_delivery_heading'), 15);
+        add_filter('woocommerce_checkout_fields', array('Vernal_Commerce_Checkout', 'order_fields'));
+        add_action('woocommerce_review_order_before_payment', array('Vernal_Commerce_Checkout', 'render_payment_heading'), 5);
     }
 
     public function shipping_init() {

@@ -63,11 +63,13 @@ class Vernal_Commerce_Rest {
                     'active' => Vernal_Commerce_Store::module_active('shipping_rules'),
                     'disabled' => Vernal_Commerce_Store::is_disabled('shipping_rules'),
                     'version' => Vernal_Commerce_Store::module('shipping_rules')['version'],
+                    'payload_sha256' => Vernal_Commerce_Store::payload_hash('shipping_rules'),
                 ),
                 'checkout_designer' => array(
                     'active' => Vernal_Commerce_Store::module_active('checkout_designer'),
                     'disabled' => Vernal_Commerce_Store::is_disabled('checkout_designer'),
                     'version' => Vernal_Commerce_Store::module('checkout_designer')['version'],
+                    'payload_sha256' => Vernal_Commerce_Store::payload_hash('checkout_designer'),
                 ),
             ),
             'wishes_preserved' => class_exists('Vernal_Ecommerce'),
@@ -121,7 +123,8 @@ class Vernal_Commerce_Rest {
             }
         }
         $version = ((int) $expected) + 1;
-        $stored = Vernal_Commerce_Store::activate($module, $payload, $version);
+        $ack_hash = isset($envelope['payload_sha256']) ? $envelope['payload_sha256'] : $hash;
+        $stored = Vernal_Commerce_Store::activate($module, $payload, $version, $ack_hash);
         return rest_ensure_response(array(
             'ok' => true,
             'module' => $module,

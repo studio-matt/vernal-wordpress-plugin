@@ -42,10 +42,15 @@ class Vernal_Commerce_Shipping_Method extends WC_Shipping_Method {
         if (!$evaluated || $evaluated['amount'] === null) {
             return;
         }
+        $amount = $evaluated['amount'];
+        $label = !empty($evaluated['method_label']) ? $evaluated['method_label'] : $this->title;
+        if ($amount === '0.00' || $amount === '0' || $amount === 0 || $amount === 0.0) {
+            $label = __('Free shipping', 'vernal-contentum');
+        }
         $this->add_rate(array(
             'id' => $this->get_rate_id(),
-            'label' => !empty($evaluated['method_label']) ? $evaluated['method_label'] : $this->title,
-            'cost' => $evaluated['amount'],
+            'label' => $label,
+            'cost' => $amount,
             'package' => $package,
         ));
     }

@@ -46,6 +46,11 @@ class Vernal_Commerce_Store {
         update_option(self::DISABLED, $current, false);
     }
 
+    public static function payload_hash($module) {
+        $row = self::module($module);
+        return isset($row['payload_sha256']) ? (string) $row['payload_sha256'] : '';
+    }
+
     public static function module_active($module) {
         if (self::is_disabled($module)) {
             return false;
@@ -79,16 +84,19 @@ class Vernal_Commerce_Store {
         return true;
     }
 
-    public static function activate($module, $payload, $version) {
+    public static function activate($module, $payload, $version, $payload_sha256 = '') {
         $all = self::all();
         $previous = isset($all[$module]) && is_array($all[$module]) ? $all[$module] : array();
         $all[$module] = array(
             'version' => (int) $version,
             'payload' => $payload,
-            'last_known_good' => $payload,
-            'last_known_good_version' => (int) $version,
+            'payload_sha256' => (string) $payload_sha256,
+            'last_known_good' => isset($previous['payload']) ? $previous['payload'] : array(),
+            'last_known_good_version' => isset($previous['version']) ? (int) $previous['version'] : 0,
+            'last_known_good_sha256' => isset($previous['payload_sha256']) ? $previous['payload_sha256'] : '',
             'previous' => isset($previous['payload']) ? $previous['payload'] : array(),
             'previous_version' => isset($previous['version']) ? (int) $previous['version'] : 0,
+            'previous_sha256' => isset($previous['payload_sha256']) ? $previous['payload_sha256'] : '',
             'activated_at' => time(),
         );
         update_option(self::OPTION, $all, false);
@@ -101,13 +109,17 @@ class Vernal_Commerce_Store {
         $row = isset($all[$module]) && is_array($all[$module]) ? $all[$module] : array();
         $payload = isset($row['previous']) && is_array($row['previous']) ? $row['previous'] : (isset($row['last_known_good']) ? $row['last_known_good'] : array());
         $version = isset($row['previous_version']) ? (int) $row['previous_version'] : (isset($row['last_known_good_version']) ? (int) $row['last_known_good_version'] : 0);
+        $hash = isset($row['previous_sha256']) ? (string) $row['previous_sha256'] : (isset($row['last_known_good_sha256']) ? (string) $row['last_known_good_sha256'] : '');
         $all[$module] = array(
             'version' => $version,
             'payload' => $payload,
+            'payload_sha256' => $hash,
             'last_known_good' => $payload,
             'last_known_good_version' => $version,
+            'last_known_good_sha256' => $hash,
             'previous' => isset($row['payload']) ? $row['payload'] : array(),
             'previous_version' => isset($row['version']) ? (int) $row['version'] : 0,
+            'previous_sha256' => isset($row['payload_sha256']) ? $row['payload_sha256'] : '',
             'activated_at' => time(),
         );
         update_option(self::OPTION, $all, false);

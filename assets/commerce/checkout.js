@@ -22,6 +22,31 @@
     });
   }
 
+  function showCouponNotice(html) {
+    $(".vernal-commerce-coupon-notice").remove();
+    if (!html) {
+      return;
+    }
+    var $notice = $('<div class="vernal-commerce-coupon-notice" role="alert"></div>').html(html);
+    $("#vernal-commerce-coupon").after($notice);
+  }
+
+  function applyCoupon(code) {
+    var nonce =
+      (window.wc_checkout_params && window.wc_checkout_params.apply_coupon_nonce) ||
+      "";
+    return $.ajax({
+      type: "POST",
+      url: (window.wc_checkout_params && window.wc_checkout_params.wc_ajax_url
+        ? window.wc_checkout_params.wc_ajax_url.toString().replace("%%endpoint%%", "apply_coupon")
+        : "/?wc-ajax=apply_coupon"),
+      data: {
+        security: nonce,
+        coupon_code: code,
+      },
+    });
+  }
+
   $(document.body).on("click", "#vernal_commerce_apply_coupon", function (event) {
     event.preventDefault();
     var code = $("#vernal_commerce_coupon_code").val();
@@ -29,19 +54,41 @@
       return;
     }
     var stored = preserveCheckoutFields();
-    var $native = $("form.checkout_coupon input[name='coupon_code']");
-    if ($native.length) {
-      $native.val(code);
-      $("form.checkout_coupon").trigger("submit");
-    } else {
-      $("form.checkout").append(
-        $("<input>", { type: "hidden", name: "coupon_code", value: code })
-      );
-      $(document.body).trigger("update_checkout");
+    applyCoupon(code)
+      .done(function (response) {
+        showCouponNotice(response);
+        $(document.body).trigger("update_checkout");
+      })
+      .fail(function (xhr) {
+        showCouponNotice(xhr.responseText || "Coupon could not be applied.");
+      })
+      .always(function () {
+        window.setTimeout(function () {
+          restoreCheckoutFields(stored);
+        }, 400);
+      });
+  });
+
+  function syncSummaryTotal() {
+    var total = $(".order-total .amount, .order-total .woocommerce-Price-amount").first().text();
+    if (total) {
+      $(".vernal-commerce-summary-total").text(total);
     }
-    window.setTimeout(function () {
-      restoreCheckoutFields(stored);
-    }, 400);
+  }
+
+  function placeDeliveryHeading() {
+    var $heading = $(".vernal-commerce-section-delivery");
+    var $name = $("#billing_first_name_field");
+    if ($heading.length && $name.length) {
+      $name.before($heading);
+    }
+  }
+
+  $(document.body).on("click", "#vernal-commerce-summary-toggle", function () {
+    var open = $(this).attr("aria-expanded") === "true";
+    $(this).attr("aria-expanded", open ? "false" : "true");
+    $("body").toggleClass("vernal-commerce-summary-open", !open);
+    $(this).find("span").first().text(open ? "Show order summary" : "Hide order summary");
   });
 
   $(document.body).on("updated_checkout", function () {
@@ -49,5 +96,10 @@
     if ($coupon.length && !$coupon.is(":visible")) {
       $coupon.show();
     }
+    syncSummaryTotal();
+    placeDeliveryHeading();
   });
+
+  syncSummaryTotal();
+  placeDeliveryHeading();
 })(jQuery);
