@@ -76,7 +76,12 @@
     }
   }
 
-  function placeDeliveryHeading() {
+  function placeContactAndDelivery() {
+    var $email = $("#billing_email_field");
+    var $phone = $("#billing_phone_field");
+    if ($email.length && $phone.length) {
+      $email.after($phone);
+    }
     var $heading = $(".vernal-commerce-section-delivery");
     var $name = $("#billing_first_name_field");
     if ($heading.length && $name.length) {
@@ -97,9 +102,11 @@
       $coupon.show();
     }
     syncSummaryTotal();
-    placeDeliveryHeading();
+    placeContactAndDelivery();
   });
 
+  $(document.body).on("country_to_state_changed", placeContactAndDelivery);
+
   syncSummaryTotal();
-  placeDeliveryHeading();
+  placeContactAndDelivery();
 })(jQuery);
