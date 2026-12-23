@@ -1,0 +1,350 @@
+{
+  "schema": "vernal.commerce.shipping.fixtures.v1",
+  "currency": "USD",
+  "precision": 2,
+  "config": {
+    "enabled": true,
+    "method_id": "vernal_commerce",
+    "title": "Standard shipping",
+    "calculation_basis": "pretax_subtotal_before_discounts",
+    "tax_in_threshold": "exclude",
+    "threshold_scope": "package",
+    "currency": "USD",
+    "fallback": "native_methods",
+    "rules": [
+      {
+        "id": "tier_under_50",
+        "priority": 10,
+        "enabled": true,
+        "min": "0.00",
+        "max": "49.99",
+        "rate_type": "flat",
+        "amount": "5.99",
+        "method_label": "Standard shipping"
+      },
+      {
+        "id": "tier_50_to_99",
+        "priority": 10,
+        "enabled": true,
+        "min": "50.00",
+        "max": "99.99",
+        "rate_type": "flat",
+        "amount": "7.99",
+        "method_label": "Standard shipping"
+      },
+      {
+        "id": "tier_100_plus",
+        "priority": 10,
+        "enabled": true,
+        "min": "100.00",
+        "max": null,
+        "rate_type": "flat",
+        "amount": "12.99",
+        "method_label": "Standard shipping"
+      }
+    ]
+  },
+  "cases": [
+    {
+      "id": "boundary_49_99",
+      "cart": {
+        "currency": "USD",
+        "packages": [
+          {
+            "id": "pkg1",
+            "items": [
+              {"product_id": 1, "line_subtotal": "49.99", "line_total_after_discount": "49.99", "tax": "0.00"}
+            ]
+          }
+        ]
+      },
+      "expect": {"ok": true, "packages": {"pkg1": {"matched_rule_id": "tier_under_50", "amount_cents": 599, "amount": "5.99"}}}
+    },
+    {
+      "id": "boundary_50_00",
+      "cart": {
+        "currency": "USD",
+        "packages": [
+          {
+            "id": "pkg1",
+            "items": [
+              {"product_id": 1, "line_subtotal": "50.00", "line_total_after_discount": "50.00", "tax": "0.00"}
+            ]
+          }
+        ]
+      },
+      "expect": {"ok": true, "packages": {"pkg1": {"matched_rule_id": "tier_50_to_99", "amount_cents": 799, "amount": "7.99"}}}
+    },
+    {
+      "id": "boundary_99_99",
+      "cart": {
+        "currency": "USD",
+        "packages": [
+          {
+            "id": "pkg1",
+            "items": [
+              {"product_id": 1, "line_subtotal": "99.99", "line_total_after_discount": "99.99", "tax": "0.00"}
+            ]
+          }
+        ]
+      },
+      "expect": {"ok": true, "packages": {"pkg1": {"matched_rule_id": "tier_50_to_99", "amount_cents": 799, "amount": "7.99"}}}
+    },
+    {
+      "id": "boundary_100_00",
+      "cart": {
+        "currency": "USD",
+        "packages": [
+          {
+            "id": "pkg1",
+            "items": [
+              {"product_id": 1, "line_subtotal": "100.00", "line_total_after_discount": "100.00", "tax": "0.00"}
+            ]
+          }
+        ]
+      },
+      "expect": {"ok": true, "packages": {"pkg1": {"matched_rule_id": "tier_100_plus", "amount_cents": 1299, "amount": "12.99"}}}
+    },
+    {
+      "id": "discount_does_not_drop_tier_when_before_discounts",
+      "cart": {
+        "currency": "USD",
+        "packages": [
+          {
+            "id": "pkg1",
+            "items": [
+              {"product_id": 1, "line_subtotal": "50.00", "line_total_after_discount": "40.00", "tax": "0.00"}
+            ]
+          }
+        ]
+      },
+      "expect": {"ok": true, "packages": {"pkg1": {"matched_rule_id": "tier_50_to_99", "amount_cents": 799, "amount": "7.99"}}}
+    },
+    {
+      "id": "half_up_rounding_input",
+      "cart": {
+        "currency": "USD",
+        "packages": [
+          {
+            "id": "pkg1",
+            "items": [
+              {"product_id": 1, "line_subtotal": "49.985", "line_total_after_discount": "49.985", "tax": "0.00"}
+            ]
+          }
+        ]
+      },
+      "expect": {"ok": true, "packages": {"pkg1": {"matched_rule_id": "tier_under_50", "amount_cents": 599, "amount": "5.99"}}}
+    },
+    {
+      "id": "half_up_crosses_50",
+      "cart": {
+        "currency": "USD",
+        "packages": [
+          {
+            "id": "pkg1",
+            "items": [
+              {"product_id": 1, "line_subtotal": "49.995", "line_total_after_discount": "49.995", "tax": "0.00"}
+            ]
+          }
+        ]
+      },
+      "expect": {"ok": true, "packages": {"pkg1": {"matched_rule_id": "tier_50_to_99", "amount_cents": 799, "amount": "7.99"}}}
+    },
+    {
+      "id": "two_packages_independent",
+      "cart": {
+        "currency": "USD",
+        "packages": [
+          {
+            "id": "a",
+            "items": [
+              {"product_id": 1, "line_subtotal": "20.00", "line_total_after_discount": "20.00", "tax": "0.00"}
+            ]
+          },
+          {
+            "id": "b",
+            "items": [
+              {"product_id": 2, "line_subtotal": "80.00", "line_total_after_discount": "80.00", "tax": "0.00"}
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "ok": true,
+        "packages": {
+          "a": {"matched_rule_id": "tier_under_50", "amount_cents": 599, "amount": "5.99"},
+          "b": {"matched_rule_id": "tier_50_to_99", "amount_cents": 799, "amount": "7.99"}
+        }
+      }
+    },
+    {
+      "id": "exclusion_drops_item",
+      "config_overlay": {
+        "rules": [
+          {
+            "id": "tier_under_50",
+            "priority": 10,
+            "enabled": true,
+            "min": "0.00",
+            "max": "49.99",
+            "rate_type": "flat",
+            "amount": "5.99",
+            "method_label": "Standard shipping",
+            "exclude_product_ids": [99]
+          },
+          {
+            "id": "tier_50_to_99",
+            "priority": 10,
+            "enabled": true,
+            "min": "50.00",
+            "max": "99.99",
+            "rate_type": "flat",
+            "amount": "7.99",
+            "method_label": "Standard shipping",
+            "exclude_product_ids": [99]
+          },
+          {
+            "id": "tier_100_plus",
+            "priority": 10,
+            "enabled": true,
+            "min": "100.00",
+            "max": null,
+            "rate_type": "flat",
+            "amount": "12.99",
+            "method_label": "Standard shipping",
+            "exclude_product_ids": [99]
+          }
+        ]
+      },
+      "cart": {
+        "currency": "USD",
+        "packages": [
+          {
+            "id": "pkg1",
+            "items": [
+              {"product_id": 1, "line_subtotal": "40.00", "line_total_after_discount": "40.00", "tax": "0.00"},
+              {"product_id": 99, "line_subtotal": "20.00", "line_total_after_discount": "20.00", "tax": "0.00"}
+            ]
+          }
+        ]
+      },
+      "expect": {"ok": true, "packages": {"pkg1": {"matched_rule_id": "tier_under_50", "amount_cents": 599, "amount": "5.99"}}}
+    },
+    {
+      "id": "free_shipping_coupon_zeros_rate",
+      "cart": {
+        "currency": "USD",
+        "free_shipping_coupon": true,
+        "packages": [
+          {
+            "id": "pkg1",
+            "items": [
+              {"product_id": 1, "line_subtotal": "25.00", "line_total_after_discount": "25.00", "tax": "0.00"}
+            ]
+          }
+        ]
+      },
+      "expect": {"ok": true, "packages": {"pkg1": {"matched_rule_id": "free_shipping_coupon", "amount_cents": 0, "amount": "0.00"}}}
+    },
+    {
+      "id": "cart_scope_sums_packages",
+      "config_overlay": {"threshold_scope": "cart"},
+      "cart": {
+        "currency": "USD",
+        "packages": [
+          {
+            "id": "a",
+            "items": [
+              {"product_id": 1, "line_subtotal": "20.00", "line_total_after_discount": "20.00", "tax": "0.00"}
+            ]
+          },
+          {
+            "id": "b",
+            "items": [
+              {"product_id": 2, "line_subtotal": "40.00", "line_total_after_discount": "40.00", "tax": "0.00"}
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "ok": true,
+        "packages": {
+          "a": {"matched_rule_id": "tier_50_to_99", "amount_cents": 799, "amount": "7.99"},
+          "b": {"matched_rule_id": "tier_50_to_99", "amount_cents": 799, "amount": "7.99"}
+        }
+      }
+    },
+    {
+      "id": "tax_excluded_from_threshold",
+      "cart": {
+        "currency": "USD",
+        "packages": [
+          {
+            "id": "pkg1",
+            "items": [
+              {"product_id": 1, "line_subtotal": "49.99", "line_total_after_discount": "49.99", "tax": "4.00"}
+            ]
+          }
+        ]
+      },
+      "expect": {"ok": true, "packages": {"pkg1": {"matched_rule_id": "tier_under_50", "amount_cents": 599, "amount": "5.99"}}}
+    },
+    {
+      "id": "after_discounts_can_drop_tier",
+      "config_overlay": {"calculation_basis": "after_discounts"},
+      "cart": {
+        "currency": "USD",
+        "packages": [
+          {
+            "id": "pkg1",
+            "items": [
+              {"product_id": 1, "line_subtotal": "50.00", "line_total_after_discount": "40.00", "tax": "0.00"}
+            ]
+          }
+        ]
+      },
+      "expect": {"ok": true, "packages": {"pkg1": {"matched_rule_id": "tier_under_50", "amount_cents": 599, "amount": "5.99"}}}
+    }
+  ],
+  "validation_cases": [
+    {
+      "id": "overlap",
+      "config": {
+        "enabled": true,
+        "currency": "USD",
+        "fallback": "native_methods",
+        "rules": [
+          {"id": "a", "priority": 1, "enabled": true, "min": "0.00", "max": "50.00", "rate_type": "flat", "amount": "5.99"},
+          {"id": "b", "priority": 1, "enabled": true, "min": "50.00", "max": "99.99", "rate_type": "flat", "amount": "7.99"}
+        ]
+      },
+      "expect_codes": ["overlapping_tiers"]
+    },
+    {
+      "id": "gap",
+      "config": {
+        "enabled": true,
+        "currency": "USD",
+        "fallback": "native_methods",
+        "rules": [
+          {"id": "a", "priority": 1, "enabled": true, "min": "0.00", "max": "49.99", "rate_type": "flat", "amount": "5.99"},
+          {"id": "b", "priority": 1, "enabled": true, "min": "51.00", "max": null, "rate_type": "flat", "amount": "7.99"}
+        ]
+      },
+      "expect_codes": ["uncovered_range"]
+    },
+    {
+      "id": "incomplete_open_tier",
+      "config": {
+        "enabled": true,
+        "currency": "USD",
+        "fallback": "native_methods",
+        "rules": [
+          {"id": "a", "priority": 1, "enabled": true, "min": "0.00", "max": "49.99", "rate_type": "flat", "amount": "5.99"},
+          {"id": "b", "priority": 1, "enabled": true, "min": "50.00", "max": null, "rate_type": "flat", "amount": null}
+        ]
+      },
+      "expect_codes": ["invalid_rate"]
+    }
+  ]
+}

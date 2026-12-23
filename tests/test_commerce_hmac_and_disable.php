@@ -1,0 +1,47 @@
+<?php
+/**
+ * HMAC publication and independent module-disable contracts.
+ * Run: /opt/homebrew/opt/php/bin/php tests/test_commerce_hmac_and_disable.php
+ */
+
+if (!defined('ABSPATH')) {
+    define('ABSPATH', __DIR__);
+}
+
+require_once dirname(__DIR__) . '/includes/commerce/class-vernal-commerce-hmac.php';
+
+function assert_true($cond, $msg) {
+    if (!$cond) {
+        fwrite(STDERR, "FAIL: $msg\n");
+        exit(1);
+    }
+    echo "OK: $msg\n";
+}
+
+$secret = 'vc_' . str_repeat('a', 64);
+$body = '{"schema":"vernal.commerce.config.v1"}';
+$ts = (string) time();
+$nonce = 'nonce-1';
+$sig = Vernal_Commerce_Hmac::sign($secret, $ts, $nonce, 'https://Example.com/shop', 'shipping_rules', 0, $body);
+assert_true(Vernal_Commerce_Hmac::verify($secret, $sig, $ts, $nonce, 'https://example.com', 'shipping_rules', 0, $body) === null, 'valid hmac verifies');
+assert_true(Vernal_Commerce_Hmac::verify($secret, 'deadbeef', $ts, $nonce, 'https://example.com', 'shipping_rules', 0, $body) === 'invalid_signature', 'bad signature rejected');
+assert_true(Vernal_Commerce_Hmac::verify($secret, $sig, (string) (time() - 1000), $nonce, 'https://example.com', 'shipping_rules', 0, $body) === 'stale_timestamp', 'stale timestamp rejected');
+assert_true(hash('sha256', $body) !== $sig, 'payload hash is not the signature');
+
+$bootstrap = file_get_contents(dirname(__DIR__) . '/includes/commerce/class-vernal-commerce.php');
+$ecommerce = file_get_contents(dirname(__DIR__) . '/includes/class-vernal-ecommerce.php');
+$main = file_get_contents(dirname(__DIR__) . '/vernal-contentum.php');
+assert_true(strpos($bootstrap, 'Wishes payments') !== false, 'admin copy states Wishes stays loaded on module disable');
+assert_true(strpos($bootstrap, 'Deactivating the entire Vernal Contentum Bridge plugin unloads Wishes') !== false, 'full plugin deactivation documented accurately');
+assert_true(strpos($ecommerce, "require_once VERNAL_CONTENTUM_PLUGIN_DIR . 'includes/class-vernal-wishes-gateway.php'") !== false, 'Wishes gateway still loaded by Ecommerce');
+assert_true(strpos($main, 'class-vernal-ecommerce.php') !== false, 'Ecommerce remains in plugin bootstrap');
+assert_true(strpos($main, 'class-vernal-commerce.php') !== false, 'Commerce bootstrap is additive');
+assert_true(strpos($main, 'Plugin Name: Vernal Contentum Bridge') !== false, 'plugin is not renamed');
+
+$css = file_get_contents(dirname(__DIR__) . '/assets/commerce/checkout.css');
+$js = file_get_contents(dirname(__DIR__) . '/assets/commerce/checkout.js');
+assert_true(strlen($css) < 20000, 'checkout css within 20KB budget');
+assert_true(strlen($js) < 15000, 'checkout js within 15KB budget');
+assert_true(strpos($css, 'vernal-commerce-coupon') !== false, 'coupon field styled for mobile discovery');
+
+echo "ALL PASS\n";

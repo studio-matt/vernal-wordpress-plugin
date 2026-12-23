@@ -1,0 +1,91 @@
+/* Tokenized classic checkout layout. Woo selectors stay in this adapter stylesheet. */
+.vernal-commerce-checkout {
+  background: var(--vc-bg, #ffffff);
+  color: var(--vc-text, #1a1a1a);
+  font-family: var(--vc-font, system-ui, sans-serif);
+}
+
+.vernal-commerce-header,
+.vernal-commerce-footer,
+.vernal-commerce-coupon,
+.vernal-commerce-payment-note {
+  max-width: 1100px;
+  margin: 0 auto var(--vc-space, 16px);
+  padding: 0 var(--vc-space, 16px);
+}
+
+.vernal-commerce-header-title {
+  font-size: 1.5rem;
+  margin: 0 0 0.5rem;
+}
+
+.vernal-commerce-coupon {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.vernal-commerce-coupon input {
+  min-height: 44px;
+  min-width: 180px;
+  flex: 1 1 180px;
+  border: 1px solid var(--vc-border, #d0d5dd);
+  border-radius: var(--vc-radius, 8px);
+  padding: 8px 12px;
+}
+
+.vernal-commerce-coupon button,
+.vernal-commerce-checkout .button,
+.vernal-commerce-checkout #place_order {
+  min-height: 44px;
+  background: var(--vc-accent, #1f4b3a);
+  color: #fff;
+  border: 0;
+  border-radius: var(--vc-radius, 8px);
+}
+
+.vernal-commerce-checkout input:focus,
+.vernal-commerce-checkout button:focus,
+.vernal-commerce-checkout select:focus {
+  outline: none;
+  box-shadow: var(--vc-focus, 0 0 0 3px rgba(31, 75, 58, 0.35));
+}
+
+.vernal-commerce-checkout form.checkout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(280px, 0.8fr);
+  gap: var(--vc-space, 16px);
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: var(--vc-space, 16px);
+}
+
+.vernal-commerce-checkout #order_review,
+.vernal-commerce-checkout #order_review_heading {
+  grid-column: 2;
+}
+
+.vernal-commerce-checkout .woocommerce-error,
+.vernal-commerce-checkout .woocommerce-invalid input {
+  color: var(--vc-error, #b42318);
+  border-color: var(--vc-error, #b42318);
+}
+
+@media (max-width: 800px) {
+  .vernal-commerce-checkout form.checkout {
+    grid-template-columns: 1fr;
+  }
+  .vernal-commerce-checkout #order_review,
+  .vernal-commerce-checkout #order_review_heading {
+    grid-column: 1;
+  }
+  .vernal-commerce-coupon {
+    position: sticky;
+    top: 0;
+    background: var(--vc-bg, #ffffff);
+    z-index: 5;
+    padding-top: 8px;
+    padding-bottom: 8px;
+  }
+}

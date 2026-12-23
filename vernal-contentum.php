@@ -91,6 +91,10 @@ require_once VERNAL_CONTENTUM_PLUGIN_DIR . 'includes/class-vernal-sitemap.php';
 require_once VERNAL_CONTENTUM_PLUGIN_DIR . 'includes/class-vernal-schema.php';
 require_once VERNAL_CONTENTUM_PLUGIN_DIR . 'includes/class-vernal-wishes-contract.php';
 require_once VERNAL_CONTENTUM_PLUGIN_DIR . 'includes/class-vernal-ecommerce.php';
+$vernal_commerce_bootstrap = VERNAL_CONTENTUM_PLUGIN_DIR . 'includes/commerce/class-vernal-commerce.php';
+if (file_exists($vernal_commerce_bootstrap)) {
+    require_once $vernal_commerce_bootstrap;
+}
 $vernal_il_includes = array(
     'includes/class-vernal-internal-link-inserter.php',
     'includes/class-vernal-internal-links.php',
@@ -156,6 +160,9 @@ class Vernal_Contentum {
         }
         if (class_exists('Vernal_Ecommerce')) {
             Vernal_Ecommerce::get_instance();
+        }
+        if (class_exists('Vernal_Commerce')) {
+            Vernal_Commerce::get_instance();
         }
         
         // Activation/Deactivation hooks
