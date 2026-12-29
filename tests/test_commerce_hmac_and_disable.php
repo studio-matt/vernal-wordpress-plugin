@@ -47,5 +47,8 @@ $js = file_get_contents(dirname(__DIR__) . '/assets/commerce/checkout.js');
 assert_true(strlen($css) < 20000, 'checkout css within 20KB budget');
 assert_true(strlen($js) < 15000, 'checkout js within 15KB budget');
 assert_true(strpos($css, 'vernal-commerce-coupon') !== false, 'coupon field styled for mobile discovery');
+assert_true(strpos($css, 'display: grid !important') !== false, 'checkout grid beats theme inline-block');
+assert_true(strpos($css, 'minmax(320px, 1fr)') !== false, 'desktop checkout uses two equal columns');
+assert_true(strpos($js, 'placeContactAndDelivery') !== false, 'delivery heading is placed above name fields');
 
 echo "ALL PASS\n";

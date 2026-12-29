@@ -91,23 +91,26 @@
   display: none !important;
 }
 
+body.vernal-commerce-checkout.woocommerce-checkout form.checkout.woocommerce-checkout,
 .vernal-commerce-checkout form.checkout {
-  display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(300px, 0.85fr);
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) minmax(320px, 1fr) !important;
   grid-template-areas:
-    "customer heading"
-    "customer review";
-  gap: 24px;
+    "customer review" !important;
+  gap: 32px;
+  width: 100% !important;
   max-width: 1120px;
   margin: 0 auto;
   padding: 0 var(--vc-space, 16px) var(--vc-space, 16px);
   align-items: start;
+  float: none !important;
 }
 
+body.vernal-commerce-checkout.woocommerce-checkout #customer_details,
 .vernal-commerce-checkout #customer_details {
-  grid-area: customer;
-  width: 100%;
-  float: none;
+  grid-area: customer !important;
+  width: 100% !important;
+  float: none !important;
 }
 
 .vernal-commerce-checkout #customer_details .col2-set,
@@ -156,14 +159,40 @@
   grid-area: heading;
 }
 
+body.vernal-commerce-checkout.woocommerce-checkout #order_review,
+body.vernal-commerce-checkout.woocommerce-checkout h3#order_review_heading,
 .vernal-commerce-checkout #order_review {
-  grid-area: review;
+  float: none !important;
+  width: 100% !important;
+}
+
+body.vernal-commerce-checkout.woocommerce-checkout #order_review,
+.vernal-commerce-checkout #order_review {
+  grid-area: review !important;
   position: sticky;
   top: 16px;
   background: #f6f7f8;
   border: 1px solid var(--vc-border, #d0d5dd);
   border-radius: 12px;
   padding: 20px;
+}
+
+body.vernal-commerce-checkout #right-sidebar,
+body.vernal-commerce-checkout #sidebar {
+  display: none !important;
+}
+
+body.vernal-commerce-checkout.content-right-sidebar #content,
+body.vernal-commerce-checkout.content-left-sidebar #content,
+body.vernal-commerce-checkout.content-both-sidebars #content {
+  width: 100% !important;
+  float: none !important;
+}
+
+body.vernal-commerce-checkout #site-header,
+body.vernal-commerce-checkout #site-header.fixed-scroll {
+  position: relative !important;
+  top: auto !important;
 }
 
 .vernal-commerce-checkout table.shop_table {
@@ -295,12 +324,12 @@ body.vernal-commerce-checkout footer.wp-block-template-part,
 }
 
 @media (max-width: 800px) {
+  body.vernal-commerce-checkout.woocommerce-checkout form.checkout.woocommerce-checkout,
   .vernal-commerce-checkout form.checkout {
-    grid-template-columns: 1fr;
+    grid-template-columns: 1fr !important;
     grid-template-areas:
       "customer"
-      "heading"
-      "review";
+      "review" !important;
     gap: 16px;
   }
   .vernal-commerce-checkout .form-row-first,
@@ -310,11 +339,11 @@ body.vernal-commerce-checkout footer.wp-block-template-part,
   }
   .vernal-commerce-checkout #order_review {
     position: static;
-    display: none;
+    display: none !important;
   }
   .vernal-commerce-checkout.vernal-commerce-summary-open #order_review,
   body.vernal-commerce-summary-open .vernal-commerce-checkout #order_review {
-    display: block;
+    display: block !important;
   }
   .vernal-commerce-summary-toggle {
     display: flex;

@@ -107,6 +107,11 @@
 
   $(document.body).on("country_to_state_changed", placeContactAndDelivery);
 
+  $(function () {
+    syncSummaryTotal();
+    placeContactAndDelivery();
+  });
+
   syncSummaryTotal();
   placeContactAndDelivery();
 })(jQuery);
