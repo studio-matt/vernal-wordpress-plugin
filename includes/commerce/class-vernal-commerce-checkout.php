@@ -113,7 +113,7 @@ class Vernal_Commerce_Checkout {
     }
 
     public static function replace_canonical_content($content) {
-        if (!self::module_on() || !is_main_query() || !in_the_loop()) {
+        if (!self::module_on() || is_admin()) {
             return $content;
         }
         if (function_exists('is_order_received_page') && is_order_received_page()) {
@@ -122,13 +122,24 @@ class Vernal_Commerce_Checkout {
         if (function_exists('is_wc_endpoint_url') && is_wc_endpoint_url()) {
             return $content;
         }
+        $kind = '';
         if (self::canonical_takeover('cart')) {
-            return do_shortcode('[woocommerce_cart]');
+            $kind = 'cart';
+        } elseif (self::canonical_takeover('checkout')) {
+            $kind = 'checkout';
         }
-        if (self::canonical_takeover('checkout')) {
-            return do_shortcode('[woocommerce_checkout]');
+        if ($kind === '') {
+            return $content;
         }
-        return $content;
+        static $replaced = array();
+        if (!empty($replaced[$kind])) {
+            return $content;
+        }
+        if (!is_main_query() && !in_the_loop()) {
+            return $content;
+        }
+        $replaced[$kind] = true;
+        return $kind === 'cart' ? do_shortcode('[woocommerce_cart]') : do_shortcode('[woocommerce_checkout]');
     }
 
     private static function classic_page_url($kind, $block, $shortcode, $option) {

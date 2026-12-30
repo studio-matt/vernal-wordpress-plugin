@@ -197,6 +197,7 @@ body.vernal-commerce-cart .quantity .plus {
 
 body.vernal-commerce-cart .quantity input.qty {
   width: 36px !important;
+  max-width: 36px !important;
   min-height: 32px !important;
   height: 32px !important;
   padding: 0 4px !important;

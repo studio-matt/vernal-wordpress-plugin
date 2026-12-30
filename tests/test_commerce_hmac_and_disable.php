@@ -58,5 +58,7 @@ assert_true(strpos($checkout, 'Irreverent') !== false && strpos($checkout, 'irre
 assert_true(strpos($css, 'body.vernal-commerce-cart .quantity .plus') !== false, 'cart quantity steppers stay compact');
 assert_true(strpos($bootstrap, 'woocommerce_before_cart') !== false, 'cart header is rendered on the classic cart');
 assert_true(strpos($bootstrap, 'replace_canonical_content') !== false, 'canonical cart and checkout pages render the classic shortcodes');
+assert_true(strpos($bootstrap, 'elementor/frontend/the_content') !== false, 'Elementor cart and checkout pages also take the classic shortcodes');
+assert_true(strpos($checkout, 'static $replaced') !== false, 'canonical shortcodes render once even if content is filtered twice');
 
 echo "ALL PASS\n";
