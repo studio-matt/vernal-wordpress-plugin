@@ -108,11 +108,11 @@
   $(document.body).on("country_to_state_changed", placeContactAndDelivery);
 
   function placeCartUpdateButton() {
-    var $actions = $("form.woocommerce-cart-form td.actions");
-    var $update = $actions.find('button[name="update_cart"]').closest("p");
-    var $coupon = $actions.find(".coupon");
-    if ($update.length && $coupon.length && !$update.next().is($coupon)) {
-      $coupon.before($update);
+    var $form = $("form.woocommerce-cart-form");
+    var $table = $form.find("table.shop_table").first();
+    var $coupon = $form.find(".coupon").first();
+    if ($table.length && $coupon.length && $coupon.closest("table").length) {
+      $table.after($coupon);
     }
   }
 

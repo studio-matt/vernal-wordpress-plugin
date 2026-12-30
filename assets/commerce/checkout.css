@@ -417,6 +417,34 @@ body.vernal-commerce-cart .cart-collaterals,
 body.vernal-commerce-cart .cart_totals {
   float: none !important;
   width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+}
+
+body.vernal-commerce-cart form.woocommerce-cart-form table.shop_table {
+  width: 100% !important;
+  max-width: 100% !important;
+  table-layout: fixed !important;
+}
+
+body.vernal-commerce-cart .woocommerce-cart-form .product-remove {
+  width: 36px;
+}
+
+body.vernal-commerce-cart .woocommerce-cart-form .product-thumbnail {
+  width: 72px;
+}
+
+body.vernal-commerce-cart .woocommerce-cart-form .product-price {
+  width: 78px;
+}
+
+body.vernal-commerce-cart .woocommerce-cart-form .product-quantity {
+  width: 118px;
+}
+
+body.vernal-commerce-cart .woocommerce-cart-form .product-subtotal {
+  width: 84px;
 }
 
 body.vernal-commerce-cart .cart-collaterals {
@@ -444,25 +472,24 @@ body.vernal-commerce-checkout .wp-block-woocommerce-checkout {
 }
 
 body.vernal-commerce-cart .woocommerce-cart-form td.actions {
-  display: flex !important;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 12px;
+  text-align: right;
 }
 
-body.vernal-commerce-cart .woocommerce-cart-form td.actions > p:has(> button[name="update_cart"]) {
-  order: -1;
-  display: flex;
-  justify-content: flex-end;
-  margin: 0;
-}
-
+body.vernal-commerce-cart form.woocommerce-cart-form > .coupon,
 body.vernal-commerce-cart .woocommerce-cart-form .coupon {
   float: none !important;
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  align-items: center;
   gap: 8px;
   width: 100%;
+  margin-top: 12px;
+}
+
+body.vernal-commerce-cart #coupon_code {
+  min-width: 0 !important;
+  flex: 1 1 auto !important;
+  width: auto !important;
 }
 
 body.vernal-commerce-cart .wc-proceed-to-checkout .checkout-button,

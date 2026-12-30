@@ -3,12 +3,12 @@
  * Plugin Name: Vernal Contentum Bridge
  * Plugin URI: https://vernalcontentum.com
  * Description: Bridge between WordPress and Vernal Contentum web app for content creation and management
- * Version: 1.5.51
+ * Version: 1.5.52
  * Author: Vernal Contentum
  * License: GPL v2 or later
  * Text Domain: vernal-contentum
  *
- * Last updated: Place Update cart with the line items above the coupon row (1.5.51).
+ * Last updated: Keep cart columns separate and coupon on one row (1.5.52).
  */
 
 // Exit if accessed directly
@@ -23,7 +23,7 @@ if (defined('VERNAL_CONTENTUM_VERSION')) {
 }
 
 // Define plugin constants
-define('VERNAL_CONTENTUM_VERSION', '1.5.51');
+define('VERNAL_CONTENTUM_VERSION', '1.5.52');
 define('VERNAL_CONTENTUM_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('VERNAL_CONTENTUM_PLUGIN_URL', plugin_dir_url(__FILE__));
 define('VERNAL_CONTENTUM_PLUGIN_FILE', __FILE__);
