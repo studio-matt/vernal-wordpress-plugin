@@ -65,5 +65,7 @@ assert_true(strpos($checkout, 'content_has_shop_surface') !== false, 'Elementor 
 assert_true(strpos($css, 'body.vernal-commerce-cart #coupon_code') !== false, 'cart coupon field matches the apply button height');
 assert_true(strpos($css, 'padding-left: 18px') !== false, 'cart price and quantity columns keep a gap');
 assert_true(strpos($css, 'body.vernal-commerce-cart .wp-block-woocommerce-cart') !== false, 'leftover cart blocks stay hidden after takeover');
+assert_true(strpos($css, 'button[name="update_cart"]') !== false, 'update cart sits with the line items above the coupon row');
+assert_true(strpos($js, 'placeCartUpdateButton') !== false, 'update cart is moved above the coupon row');
 
 echo "ALL PASS\n";

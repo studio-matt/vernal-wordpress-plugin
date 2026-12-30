@@ -443,6 +443,20 @@ body.vernal-commerce-checkout .wp-block-woocommerce-checkout {
   display: none !important;
 }
 
+body.vernal-commerce-cart .woocommerce-cart-form td.actions {
+  display: flex !important;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+}
+
+body.vernal-commerce-cart .woocommerce-cart-form td.actions > p:has(> button[name="update_cart"]) {
+  order: -1;
+  display: flex;
+  justify-content: flex-end;
+  margin: 0;
+}
+
 body.vernal-commerce-cart .woocommerce-cart-form .coupon {
   float: none !important;
   display: flex;
