@@ -131,15 +131,36 @@ class Vernal_Commerce_Checkout {
         if ($kind === '') {
             return $content;
         }
-        static $replaced = array();
-        if (!empty($replaced[$kind])) {
+        if (!self::is_canonical_content_render($content, $kind)) {
             return $content;
         }
-        if (!is_main_query() && !in_the_loop()) {
-            return $content;
+        static $replaced = array();
+        if (!empty($replaced[$kind])) {
+            return self::content_has_shop_surface($content, $kind) ? '' : $content;
         }
         $replaced[$kind] = true;
         return $kind === 'cart' ? do_shortcode('[woocommerce_cart]') : do_shortcode('[woocommerce_checkout]');
+    }
+
+    private static function is_canonical_content_render($content, $kind) {
+        if (in_the_loop() && is_main_query()) {
+            return true;
+        }
+        return function_exists('doing_filter')
+            && doing_filter('elementor/frontend/the_content')
+            && self::content_has_shop_surface($content, $kind);
+    }
+
+    private static function content_has_shop_surface($content, $kind) {
+        $content = (string) $content;
+        if ($kind === 'checkout') {
+            return strpos($content, 'woocommerce/checkout') !== false
+                || strpos($content, 'wp-block-woocommerce-checkout') !== false
+                || strpos($content, '[woocommerce_checkout') !== false;
+        }
+        return strpos($content, 'woocommerce/cart') !== false
+            || strpos($content, 'wp-block-woocommerce-cart') !== false
+            || strpos($content, '[woocommerce_cart') !== false;
     }
 
     private static function classic_page_url($kind, $block, $shortcode, $option) {

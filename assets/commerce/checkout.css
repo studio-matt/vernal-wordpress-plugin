@@ -60,26 +60,34 @@
   min-width: 110px;
 }
 
-.vernal-commerce-coupon input {
-  min-height: 44px;
+.vernal-commerce-coupon input,
+body.vernal-commerce-cart #coupon_code {
+  height: 44px !important;
+  min-height: 44px !important;
   min-width: 180px;
   flex: 1 1 180px;
   border: 1px solid var(--vc-border, #d0d5dd);
   border-radius: var(--vc-radius, 8px);
-  padding: 8px 12px;
+  padding: 0 12px !important;
+  line-height: 44px;
+  box-sizing: border-box;
   background: #fff;
 }
 
 .vernal-commerce-coupon button,
 .vernal-commerce-checkout .button,
-.vernal-commerce-checkout #place_order {
-  min-height: 44px;
+.vernal-commerce-checkout #place_order,
+body.vernal-commerce-cart button[name="apply_coupon"] {
+  height: 44px !important;
+  min-height: 44px !important;
   min-width: 44px;
   background: var(--vc-accent, #1f4b3a);
   color: #fff;
   border: 0;
   border-radius: var(--vc-radius, 8px);
-  padding: 0 16px;
+  padding: 0 16px !important;
+  line-height: 44px;
+  box-sizing: border-box;
   font-weight: 600;
 }
 
@@ -259,7 +267,16 @@ body.vernal-commerce-checkout #site-header.fixed-scroll {
 .vernal-commerce-checkout table.shop_table th,
 .vernal-commerce-checkout table.shop_table td {
   border-color: var(--vc-border, #d0d5dd);
-  padding: 10px 0;
+  padding: 12px 14px;
+}
+
+body.vernal-commerce-cart .shop_table .product-price,
+body.vernal-commerce-cart .shop_table .product-quantity,
+body.vernal-commerce-cart .shop_table .product-subtotal {
+  padding-left: 18px;
+  padding-right: 18px;
+  white-space: nowrap;
+  vertical-align: middle;
 }
 
 .vernal-commerce-checkout #payment {
@@ -420,7 +437,9 @@ body.vernal-commerce-cart .page-header {
 body.vernal-commerce-cart .entry-title,
 body.vernal-commerce-cart .page-header,
 body.vernal-commerce-checkout .entry-title,
-body.vernal-commerce-checkout .page-header {
+body.vernal-commerce-checkout .page-header,
+body.vernal-commerce-cart .wp-block-woocommerce-cart,
+body.vernal-commerce-checkout .wp-block-woocommerce-checkout {
   display: none !important;
 }
 

@@ -60,5 +60,10 @@ assert_true(strpos($bootstrap, 'woocommerce_before_cart') !== false, 'cart heade
 assert_true(strpos($bootstrap, 'replace_canonical_content') !== false, 'canonical cart and checkout pages render the classic shortcodes');
 assert_true(strpos($bootstrap, 'elementor/frontend/the_content') !== false, 'Elementor cart and checkout pages also take the classic shortcodes');
 assert_true(strpos($checkout, 'static $replaced') !== false, 'canonical shortcodes render once even if content is filtered twice');
+assert_true(strpos($checkout, 'in_the_loop() && is_main_query()') !== false, 'header the_content calls do not take over cart or checkout');
+assert_true(strpos($checkout, 'content_has_shop_surface') !== false, 'Elementor takeover only replaces cart and checkout page content');
+assert_true(strpos($css, 'body.vernal-commerce-cart #coupon_code') !== false, 'cart coupon field matches the apply button height');
+assert_true(strpos($css, 'padding-left: 18px') !== false, 'cart price and quantity columns keep a gap');
+assert_true(strpos($css, 'body.vernal-commerce-cart .wp-block-woocommerce-cart') !== false, 'leftover cart blocks stay hidden after takeover');
 
 echo "ALL PASS\n";
