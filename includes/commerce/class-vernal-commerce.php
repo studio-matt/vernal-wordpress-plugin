@@ -41,6 +41,10 @@ class Vernal_Commerce {
 
         add_filter('body_class', array('Vernal_Commerce_Checkout', 'body_class'));
         add_action('wp_enqueue_scripts', array('Vernal_Commerce_Checkout', 'enqueue'), 100);
+        add_action('template_redirect', array('Vernal_Commerce_Checkout', 'maybe_redirect_blocks'), 20);
+        add_filter('woocommerce_get_cart_url', array('Vernal_Commerce_Checkout', 'filter_cart_url'));
+        add_filter('woocommerce_get_checkout_url', array('Vernal_Commerce_Checkout', 'filter_checkout_url'));
+        add_action('woocommerce_before_cart', array('Vernal_Commerce_Checkout', 'render_cart_header'), 5);
         add_action('woocommerce_before_checkout_form', array('Vernal_Commerce_Checkout', 'render_header'), 5);
         add_action('woocommerce_after_checkout_form', array('Vernal_Commerce_Checkout', 'render_footer'), 20);
         add_action('woocommerce_review_order_before_payment', array('Vernal_Commerce_Checkout', 'payment_constraints_notice'));

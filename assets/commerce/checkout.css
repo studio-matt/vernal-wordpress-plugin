@@ -184,8 +184,15 @@ body.vernal-commerce-checkout #sidebar {
 
 body.vernal-commerce-checkout.content-right-sidebar #content,
 body.vernal-commerce-checkout.content-left-sidebar #content,
-body.vernal-commerce-checkout.content-both-sidebars #content {
+body.vernal-commerce-checkout.content-both-sidebars #content,
+body.vernal-commerce-checkout.content-right-sidebar .content-area,
+body.vernal-commerce-checkout.content-left-sidebar .content-area,
+body.vernal-commerce-checkout.content-both-sidebars .content-area,
+body.vernal-commerce-checkout.content-right-sidebar #content-wrap,
+body.vernal-commerce-checkout.content-left-sidebar #content-wrap,
+body.vernal-commerce-checkout.content-both-sidebars #content-wrap {
   width: 100% !important;
+  max-width: 100% !important;
   float: none !important;
 }
 
@@ -323,6 +330,75 @@ body.vernal-commerce-checkout footer.wp-block-template-part,
   margin-left: 4px;
 }
 
+body.vernal-commerce-cart .woocommerce {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) minmax(320px, 1fr) !important;
+  gap: 32px;
+  width: 100% !important;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 var(--vc-space, 16px) var(--vc-space, 16px);
+  align-items: start;
+}
+
+body.vernal-commerce-cart .woocommerce-notices-wrapper,
+body.vernal-commerce-cart .vernal-commerce-header {
+  grid-column: 1 / -1;
+}
+
+body.vernal-commerce-cart form.woocommerce-cart-form,
+body.vernal-commerce-cart .cart-collaterals,
+body.vernal-commerce-cart .cart_totals {
+  float: none !important;
+  width: 100% !important;
+}
+
+body.vernal-commerce-cart .cart-collaterals {
+  position: sticky;
+  top: 16px;
+  background: #f6f7f8;
+  border: 1px solid var(--vc-border, #d0d5dd);
+  border-radius: 12px;
+  padding: 20px;
+}
+
+body.vernal-commerce-cart .cart_totals h2,
+body.vernal-commerce-cart .entry-title,
+body.vernal-commerce-cart .page-header {
+  font-size: 1.125rem;
+}
+
+body.vernal-commerce-cart .entry-title,
+body.vernal-commerce-cart .page-header {
+  display: none !important;
+}
+
+body.vernal-commerce-cart .woocommerce-cart-form .coupon {
+  float: none !important;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  width: 100%;
+}
+
+body.vernal-commerce-cart .wc-proceed-to-checkout .checkout-button,
+body.vernal-commerce-cart .woocommerce-cart-form .button,
+body.vernal-commerce-cart .cart_totals .button {
+  min-height: 44px;
+  background: var(--vc-accent, #1f4b3a);
+  color: #fff;
+  border: 0;
+  border-radius: var(--vc-radius, 8px);
+}
+
+body.vernal-commerce-cart .wc-proceed-to-checkout .checkout-button {
+  display: block;
+  width: 100%;
+  text-align: center;
+  line-height: 44px;
+  padding: 0 16px;
+}
+
 @media (max-width: 800px) {
   body.vernal-commerce-checkout.woocommerce-checkout form.checkout.woocommerce-checkout,
   .vernal-commerce-checkout form.checkout {
@@ -366,5 +442,12 @@ body.vernal-commerce-checkout footer.wp-block-template-part,
     z-index: 5;
     padding-top: 8px;
     padding-bottom: 8px;
+  }
+  body.vernal-commerce-cart .woocommerce {
+    grid-template-columns: 1fr !important;
+    gap: 16px;
+  }
+  body.vernal-commerce-cart .cart-collaterals {
+    position: static;
   }
 }

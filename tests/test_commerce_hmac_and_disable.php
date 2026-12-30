@@ -49,6 +49,11 @@ assert_true(strlen($js) < 15000, 'checkout js within 15KB budget');
 assert_true(strpos($css, 'vernal-commerce-coupon') !== false, 'coupon field styled for mobile discovery');
 assert_true(strpos($css, 'display: grid !important') !== false, 'checkout grid beats theme inline-block');
 assert_true(strpos($css, 'minmax(320px, 1fr)') !== false, 'desktop checkout uses two equal columns');
+assert_true(strpos($css, 'body.vernal-commerce-cart .woocommerce') !== false, 'classic cart uses the commerce two-column layout');
 assert_true(strpos($js, 'placeContactAndDelivery') !== false, 'delivery heading is placed above name fields');
+$checkout = file_get_contents(dirname(__DIR__) . '/includes/commerce/class-vernal-commerce-checkout.php');
+assert_true(strpos($checkout, 'function cart_active') !== false, 'designer activates on classic cart');
+assert_true(strpos($checkout, 'maybe_redirect_blocks') !== false, 'cart and checkout blocks redirect to classic pages');
+assert_true(strpos($bootstrap, 'woocommerce_before_cart') !== false, 'cart header is rendered on the classic cart');
 
 echo "ALL PASS\n";
