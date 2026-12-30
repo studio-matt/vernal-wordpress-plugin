@@ -23,10 +23,20 @@
 }
 
 .vernal-commerce-header-title {
-  font-size: 1.75rem;
-  font-weight: 650;
-  letter-spacing: -0.02em;
+  font-family: "Open Sans", sans-serif;
+  font-size: 100px;
+  font-weight: 600;
+  line-height: 110px;
+  letter-spacing: normal;
   margin: 0 0 0.35rem;
+}
+
+.vernal-commerce-header-title .irreverentBlue {
+  color: #51acd4;
+}
+
+.vernal-commerce-header-title .irreverentOrange {
+  color: #f79237;
 }
 
 .vernal-commerce-header-note {
@@ -153,6 +163,44 @@ body.vernal-commerce-checkout.woocommerce-checkout #customer_details,
   border-radius: var(--vc-radius, 8px);
   padding: 8px 12px;
   background: #fff;
+}
+
+body.vernal-commerce-cart .quantity {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 4px;
+  float: none !important;
+  width: auto !important;
+  min-width: 0 !important;
+  height: 32px;
+}
+
+body.vernal-commerce-cart .quantity .minus,
+body.vernal-commerce-cart .quantity .plus {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  float: none !important;
+  width: 22px !important;
+  height: 32px !important;
+  min-width: 22px !important;
+  min-height: 32px !important;
+  padding: 0 !important;
+  border: 1px solid var(--vc-border, #d0d5dd);
+  border-radius: 6px;
+  background: #fff;
+  color: inherit;
+  font-size: 14px;
+  line-height: 1;
+  text-decoration: none;
+}
+
+body.vernal-commerce-cart .quantity input.qty {
+  width: 36px !important;
+  min-height: 32px !important;
+  height: 32px !important;
+  padding: 0 4px !important;
+  text-align: center;
 }
 
 .vernal-commerce-checkout #order_review_heading {
@@ -369,7 +417,9 @@ body.vernal-commerce-cart .page-header {
 }
 
 body.vernal-commerce-cart .entry-title,
-body.vernal-commerce-cart .page-header {
+body.vernal-commerce-cart .page-header,
+body.vernal-commerce-checkout .entry-title,
+body.vernal-commerce-checkout .page-header {
   display: none !important;
 }
 
@@ -449,5 +499,9 @@ body.vernal-commerce-cart .wc-proceed-to-checkout .checkout-button {
   }
   body.vernal-commerce-cart .cart-collaterals {
     position: static;
+  }
+  .vernal-commerce-header-title {
+    font-size: 48px;
+    line-height: 54px;
   }
 }

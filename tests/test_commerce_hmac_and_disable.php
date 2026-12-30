@@ -53,7 +53,10 @@ assert_true(strpos($css, 'body.vernal-commerce-cart .woocommerce') !== false, 'c
 assert_true(strpos($js, 'placeContactAndDelivery') !== false, 'delivery heading is placed above name fields');
 $checkout = file_get_contents(dirname(__DIR__) . '/includes/commerce/class-vernal-commerce-checkout.php');
 assert_true(strpos($checkout, 'function cart_active') !== false, 'designer activates on classic cart');
-assert_true(strpos($checkout, 'maybe_redirect_blocks') !== false, 'cart and checkout blocks redirect to classic pages');
+assert_true(strpos($checkout, 'maybe_redirect_blocks') !== false, 'legacy cart and checkout URLs redirect to the canonical pages');
+assert_true(strpos($checkout, 'Irreverent') !== false && strpos($checkout, 'irreverentBlue') !== false, 'page titles use the two brand colors');
+assert_true(strpos($css, 'body.vernal-commerce-cart .quantity .plus') !== false, 'cart quantity steppers stay compact');
 assert_true(strpos($bootstrap, 'woocommerce_before_cart') !== false, 'cart header is rendered on the classic cart');
+assert_true(strpos($bootstrap, 'replace_canonical_content') !== false, 'canonical cart and checkout pages render the classic shortcodes');
 
 echo "ALL PASS\n";

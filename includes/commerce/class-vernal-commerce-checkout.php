@@ -2,7 +2,7 @@
 /**
  * Classic cart and checkout designer. Native Woo coupons, validation, and payments.
  * Wishes gateway registration and markup are not replaced.
- * Cart and Checkout Blocks pages are redirected onto the classic pages.
+ * Canonical shopper URLs are /cart and /checkout. The -2 pages redirect there.
  */
 
 if (!defined('ABSPATH')) {
@@ -22,7 +22,7 @@ class Vernal_Commerce_Checkout {
         if (function_exists('is_order_received_page') && is_order_received_page()) {
             return false;
         }
-        if (self::is_blocks_checkout()) {
+        if (self::is_blocks_checkout() && !self::canonical_takeover('checkout')) {
             return false;
         }
         return self::module_on();
@@ -30,9 +30,11 @@ class Vernal_Commerce_Checkout {
 
     public static function cart_active() {
         if (!function_exists('is_cart') || !is_cart()) {
-            return false;
+            if (!self::canonical_takeover('cart')) {
+                return false;
+            }
         }
-        if (self::is_blocks_cart()) {
+        if (self::is_blocks_cart() && !self::canonical_takeover('cart')) {
             return false;
         }
         return self::module_on();
@@ -58,6 +60,34 @@ class Vernal_Commerce_Checkout {
         return $post && has_block($block, $post);
     }
 
+    public static function canonical_page($kind) {
+        $slug = $kind === 'checkout' ? 'checkout' : 'cart';
+        $page = get_page_by_path($slug);
+        return ($page && $page->post_status === 'publish') ? $page : null;
+    }
+
+    public static function canonical_takeover($kind) {
+        if (!self::module_on()) {
+            return false;
+        }
+        $page = self::canonical_page($kind);
+        if (!$page) {
+            return false;
+        }
+        $current_id = (int) get_queried_object_id();
+        return $current_id === (int) $page->ID;
+    }
+
+    public static function canonical_cart_url() {
+        $page = self::canonical_page('cart');
+        return $page ? get_permalink($page) : self::classic_cart_url();
+    }
+
+    public static function canonical_checkout_url() {
+        $page = self::canonical_page('checkout');
+        return $page ? get_permalink($page) : self::classic_checkout_url();
+    }
+
     public static function classic_cart_url() {
         return self::classic_page_url('cart', 'woocommerce/cart', 'woocommerce_cart', 'woocommerce_cart_page_id');
     }
@@ -66,8 +96,43 @@ class Vernal_Commerce_Checkout {
         return self::classic_page_url('checkout', 'woocommerce/checkout', 'woocommerce_checkout', 'woocommerce_checkout_page_id');
     }
 
+    public static function filter_cart_page_id($page_id) {
+        if (is_admin() || !self::module_on()) {
+            return $page_id;
+        }
+        $page = self::canonical_page('cart');
+        return $page ? (int) $page->ID : $page_id;
+    }
+
+    public static function filter_checkout_page_id($page_id) {
+        if (is_admin() || !self::module_on()) {
+            return $page_id;
+        }
+        $page = self::canonical_page('checkout');
+        return $page ? (int) $page->ID : $page_id;
+    }
+
+    public static function replace_canonical_content($content) {
+        if (!self::module_on() || !is_main_query() || !in_the_loop()) {
+            return $content;
+        }
+        if (function_exists('is_order_received_page') && is_order_received_page()) {
+            return $content;
+        }
+        if (function_exists('is_wc_endpoint_url') && is_wc_endpoint_url()) {
+            return $content;
+        }
+        if (self::canonical_takeover('cart')) {
+            return do_shortcode('[woocommerce_cart]');
+        }
+        if (self::canonical_takeover('checkout')) {
+            return do_shortcode('[woocommerce_checkout]');
+        }
+        return $content;
+    }
+
     private static function classic_page_url($kind, $block, $shortcode, $option) {
-        $cache_key = 'vernal_commerce_classic_' . $kind;
+        $cache_key = 'vernal_commerce_classic_v2_' . $kind;
         $cached = get_transient($cache_key);
         if (is_string($cached)) {
             return $cached;
@@ -102,7 +167,7 @@ class Vernal_Commerce_Checkout {
         if (!self::module_on()) {
             return $url;
         }
-        $classic = self::classic_cart_url();
+        $classic = self::canonical_cart_url();
         return $classic !== '' ? $classic : $url;
     }
 
@@ -110,7 +175,7 @@ class Vernal_Commerce_Checkout {
         if (!self::module_on()) {
             return $url;
         }
-        $classic = self::classic_checkout_url();
+        $classic = self::canonical_checkout_url();
         return $classic !== '' ? $classic : $url;
     }
 
@@ -121,17 +186,18 @@ class Vernal_Commerce_Checkout {
         if (function_exists('is_order_received_page') && is_order_received_page()) {
             return;
         }
+        $slug = (string) get_post_field('post_name', get_queried_object_id());
         $target = '';
-        if (self::is_blocks_cart()) {
-            $target = self::classic_cart_url();
-        } elseif (self::is_blocks_checkout()) {
-            $target = self::classic_checkout_url();
+        if ($slug === 'cart-2' || (self::is_blocks_cart() && !self::canonical_takeover('cart'))) {
+            $target = self::canonical_cart_url();
+        } elseif ($slug === 'checkout-2' || (self::is_blocks_checkout() && !self::canonical_takeover('checkout'))) {
+            $target = self::canonical_checkout_url();
         }
         if ($target === '') {
             return;
         }
         $current = home_url(add_query_arg(array()));
-        if (untrailingslashit($current) === untrailingslashit($target)) {
+        if (untrailingslashit(strtok($current, '?')) === untrailingslashit($target)) {
             return;
         }
         wp_safe_redirect($target, 302);
@@ -185,13 +251,8 @@ class Vernal_Commerce_Checkout {
         }
         $row = Vernal_Commerce_Store::module('checkout_designer');
         $payload = isset($row['payload']) && is_array($row['payload']) ? $row['payload'] : array();
-        $title = isset($payload['header']['title']) ? (string) $payload['header']['title'] : get_bloginfo('name');
-        $note = isset($payload['header']['note']) ? (string) $payload['header']['note'] : '';
         echo '<header class="vernal-commerce-header">';
-        echo '<p class="vernal-commerce-header-title">' . esc_html($title) . '</p>';
-        if ($note !== '') {
-            echo '<p class="vernal-commerce-header-note">' . esc_html($note) . '</p>';
-        }
+        echo self::page_title_html('Checkout');
         echo '</header>';
         echo '<div id="vernal-commerce-coupon" class="vernal-commerce-coupon">';
         echo '<label for="vernal_commerce_coupon_code">' . esc_html__('Discount code', 'vernal-contentum') . '</label>';
@@ -208,13 +269,13 @@ class Vernal_Commerce_Checkout {
         if (!self::cart_active()) {
             return;
         }
-        $row = Vernal_Commerce_Store::module('checkout_designer');
-        $payload = isset($row['payload']) && is_array($row['payload']) ? $row['payload'] : array();
-        $title = isset($payload['header']['title']) ? (string) $payload['header']['title'] : get_bloginfo('name');
         echo '<header class="vernal-commerce-header">';
-        echo '<p class="vernal-commerce-header-title">' . esc_html($title) . '</p>';
-        echo '<p class="vernal-commerce-header-note">' . esc_html__('Cart', 'vernal-contentum') . '</p>';
+        echo self::page_title_html('Cart');
         echo '</header>';
+    }
+
+    private static function page_title_html($second) {
+        return '<h1 class="vernal-commerce-header-title"><span class="irreverentBlue">Irreverent</span> <span class="irreverentOrange">' . esc_html($second) . '</span></h1>';
     }
 
     public static function render_contact_heading() {
